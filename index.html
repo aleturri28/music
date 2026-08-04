@@ -1,74 +1,314 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DeBÍ TiRAR MáS FOToS — Milano</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #111;
-      color: #f5f5f5;
-      display: flex;
-      justify-content: center;
-      padding: 40px 20px;
-    }
-    main { width: 100%; max-width: 560px; }
-    h1 { font-size: 28px; margin: 0 0 8px; }
-    p { color: #aaa; margin: 0 0 28px; }
-    ol { margin: 0; padding-left: 28px; }
-    li { padding: 7px 0; }
-    a {
-      color: #fff;
-      text-decoration: none;
-      display: inline-block;
-      padding: 4px 0;
-    }
-    a:hover { color: #ff375f; }
-    .tape { color: #888; font-size: 13px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeBÍ TiRAR MáS FOToS — Milano</title>
+<meta name="theme-color" content="#0B1220">
+
+<!-- ============================================================
+     COSE DA MODIFICARE (cerca "MODIFICA" nel file):
+     1. CONFIG  → data, luogo, quante canzoni sono state suonate
+     2. DEDICA  → il testo in fondo alla pagina
+     3. PLAYLIST_URL → link Apple Music, se lo crei (altrimenti lascia "")
+     4. SETLIST → la scaletta, se vuoi correggerla
+     ============================================================ -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:      #0B1220;   /* fondo: notte di temporale */
+    --panel:    #121D31;
+    --sun:      #F2B33D;   /* le canzoni suonate */
+    --coral:    #E4572E;   /* la grandine */
+    --wash:     #63758F;   /* quelle mai arrivate, prima di scorrere */
+    --paper:    #EDE6D8;
+    --rule:     rgba(237,230,216,.14);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+
+  html{ -webkit-text-size-adjust:100%; }
+
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding:clamp(28px,7vw,72px) clamp(20px,6vw,32px) 64px;
+  }
+
+  main{ max-width:520px; margin:0 auto; }
+
+  /* ---------- testata ---------- */
+
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--wash);
+    margin:0 0 18px;
+  }
+
+  h1{
+    font-family:"Bricolage Grotesque",system-ui,sans-serif;
+    font-weight:800;
+    font-size:clamp(38px,12vw,62px);
+    line-height:.92;
+    letter-spacing:-.025em;
+    margin:0 0 20px;
+    color:var(--paper);
+  }
+  h1 em{ font-style:normal; color:var(--sun); display:block; }
+
+  .meta{
+    margin:0;
+    padding-top:16px;
+    border-top:1px solid var(--rule);
+    font-size:13px;
+    color:var(--wash);
+  }
+  .meta strong{ color:var(--paper); font-weight:500; display:block; }
+
+  /* ---------- scaletta ---------- */
+
+  ol{ list-style:none; margin:36px 0 0; padding:0; counter-reset:trk; }
+
+  li{
+    display:grid;
+    grid-template-columns:14px 30px 1fr;
+    align-items:baseline;
+    gap:0 10px;
+    padding:1px 0;
+  }
+
+  .num{
+    font-size:12px;
+    color:var(--wash);
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* pallino pieno = suonata dal vivo · anello vuoto = mai suonata */
+  .dot{
+    width:7px; height:7px;
+    border-radius:50%;
+    align-self:center;
+    justify-self:center;
+    border:1.5px solid var(--wash);
+  }
+  .played .dot{ background:var(--sun); border-color:var(--sun); }
+  .played .num{ color:var(--sun); }
+
+  a.song{
+    color:inherit;
+    text-decoration:none;
+    display:block;
+    padding:7px 0;
+    border-bottom:1px solid transparent;
+    transition:color .2s, border-color .2s;
+  }
+  .played a.song{ color:var(--sun); }
+  a.song:hover,
+  a.song:focus-visible{ border-bottom-color:currentColor; }
+  a.song:focus-visible{ outline:2px solid var(--sun); outline-offset:4px; border-radius:2px; }
+
+  .tape{
+    grid-column:2 / -1;
+    font-size:12px;
+    color:var(--wash);
+    padding:7px 0;
+    font-style:italic;
+  }
+
+  /* le canzoni mai suonate: partono slavate, si "asciugano" mentre scorri */
+  .missed a.song{ color:var(--wash); transition:color .9s ease; }
+  .missed.dry a.song{ color:var(--paper); }
+  .missed.dry .dot{ border-color:var(--paper); }
+
+  /* ---------- lo strappo ---------- */
+
+  .tear{ margin:26px 0 30px; }
+  .tear svg{ display:block; width:100%; height:18px; grid-column:1/-1; }
+  .tear p{
+    grid-column:1/-1;
+    margin:14px 0 0;
+    font-size:13px;
+    line-height:1.65;
+    color:var(--coral);
+  }
+  .tear p span{ color:var(--wash); }
+
+  /* ---------- chiusura ---------- */
+
+  footer{
+    margin-top:52px;
+    padding-top:24px;
+    border-top:1px solid var(--rule);
+  }
+  .dedica{
+    font-family:"Bricolage Grotesque",system-ui,sans-serif;
+    font-size:19px;
+    line-height:1.45;
+    color:var(--paper);
+    margin:0 0 26px;
+    text-wrap:balance;
+  }
+  .sign{ margin:26px 0 0; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--wash); }
+
+  /* ---------- entrata ---------- */
+
+  .rise{ opacity:0; transform:translateY(10px); }
+  .go .rise{
+    animation:rise .55s cubic-bezier(.2,.7,.3,1) forwards;
+    animation-delay:calc(var(--i,0) * 45ms);
+  }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+
+  @media (prefers-reduced-motion:reduce){
+    .rise{ opacity:1; transform:none; animation:none !important; }
+    .missed a.song{ color:var(--paper); transition:none; }
+    .missed .dot{ border-color:var(--paper); }
+  }
+</style>
 </head>
 <body>
-  <main>
-    <h1>DeBÍ TiRAR MáS FOToS</h1>
-    <p>World Tour — scaletta Milano · Apple Music</p>
-    <ol>
-      <li><a href="https://music.apple.com/it/search?term=LA%20MuDANZA" target="_blank" rel="noopener">LA MuDANZA</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Callaita" target="_blank" rel="noopener">Callaíta</a></li>
-      <li><a href="https://music.apple.com/it/search?term=PITORRO%20DE%20COCO" target="_blank" rel="noopener">PIToRRO DE COCO</a></li>
-      <li><a href="https://music.apple.com/it/search?term=WELTiTA" target="_blank" rel="noopener">WELTiTA</a></li>
-      <li><a href="https://music.apple.com/it/search?term=TURiSTA" target="_blank" rel="noopener">TURiSTA</a></li>
-      <li><a href="https://music.apple.com/it/search?term=BAILE%20INOLVIDABLE" target="_blank" rel="noopener">BAILE INoLVIDABLE</a></li>
-      <li><a href="https://music.apple.com/it/search?term=NUEVAYoL" target="_blank" rel="noopener">NUEVAYoL</a></li>
-      <li class="tape">Concho Interlude — da nastro</li>
-      <li><a href="https://music.apple.com/it/search?term=VELDA" target="_blank" rel="noopener">VeLDÁ</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Titi%20me%20pregunto" target="_blank" rel="noopener">Tití me preguntó</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Neverita" target="_blank" rel="noopener">Neverita</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Si%20veo%20a%20tu%20mama" target="_blank" rel="noopener">Si veo a tu mamá</a></li>
-      <li><a href="https://music.apple.com/it/search?term=VOY%20A%20LLEVARTE%20PA%20PR" target="_blank" rel="noopener">VOY A LLeVARTE PA PR</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Me%20porto%20bonito" target="_blank" rel="noopener">Me porto bonito</a></li>
-      <li><a href="https://music.apple.com/it/search?term=No%20me%20conoce" target="_blank" rel="noopener">No me conoce</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Bichiyal" target="_blank" rel="noopener">Bichiyal</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Yo%20perreo%20sola" target="_blank" rel="noopener">Yo perreo sola</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Efecto" target="_blank" rel="noopener">Efecto</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Safaera" target="_blank" rel="noopener">Safaera</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Diles" target="_blank" rel="noopener">Diles</a></li>
-      <li><a href="https://music.apple.com/it/search?term=MONACO%20Bad%20Bunny" target="_blank" rel="noopener">MONACO</a></li>
-      <li><a href="https://music.apple.com/it/search?term=CAFE%20CON%20RON" target="_blank" rel="noopener">CAFé CON RON</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Abreme%20paso" target="_blank" rel="noopener">Ábreme paso</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Ojitos%20lindos" target="_blank" rel="noopener">Ojitos lindos</a></li>
-      <li><a href="https://music.apple.com/it/search?term=La%20cancion%20J%20Balvin%20Bad%20Bunny" target="_blank" rel="noopener">La canción</a></li>
-      <li><a href="https://music.apple.com/it/search?term=KLOuFRENS" target="_blank" rel="noopener">KLOuFRENS</a></li>
-      <li><a href="https://music.apple.com/it/search?term=BOKeTE" target="_blank" rel="noopener">BOKeTE</a></li>
-      <li><a href="https://music.apple.com/it/search?term=DAKITI%20Bad%20Bunny%20Jhayco" target="_blank" rel="noopener">DÁKITI</a></li>
-      <li><a href="https://music.apple.com/it/search?term=Yonaguni" target="_blank" rel="noopener">Yonaguni</a></li>
-      <li><a href="https://music.apple.com/it/search?term=El%20apagon" target="_blank" rel="noopener">El apagón</a></li>
-      <li><a href="https://music.apple.com/it/search?term=DtMF%20Bad%20Bunny" target="_blank" rel="noopener">DtMF</a></li>
-      <li><a href="https://music.apple.com/it/search?term=EoO%20Bad%20Bunny" target="_blank" rel="noopener">EoO</a> <span class="tape">— chiusura</span></li>
-    </ol>
-  </main>
+<main>
+
+  <p class="eyebrow rise" style="--i:0">Setlist · mai finita</p>
+
+  <h1 class="rise" style="--i:1">DeBÍ TiRAR<br><em>MáS FOToS</em></h1>
+
+  <p class="meta rise" style="--i:2">
+    <strong id="venue"></strong>
+    <span id="date"></span>
+  </p>
+
+  <ol id="list"></ol>
+
+  <footer class="rise" style="--i:3">
+    <p class="dedica" id="dedica"></p>
+    <p class="sign" id="sign"></p>
+  </footer>
+
+</main>
+
+<script>
+/* ===================== MODIFICA QUI ===================== */
+
+const CONFIG = {
+  venue:  "Ippodromo Snai La Maura",
+  city:   "Milano",
+  date:   "18 luglio 2026",       // ⚠️ verifica la data esatta su setlist.fm
+  played: 6,                       // quante canzoni sono state suonate prima della grandine
+};
+
+const DEDICA = "Sei canzoni e poi il cielo ha deciso diversamente. Le altre ventisei te le ridò io, così potrai ascoltarle quando vuoi (magari senza grandine e pioggia questa volta).";
+
+const SIGN = "Buon compleanno · 5 agosto";
+
+const PLAYLIST_URL = "";  // incolla qui il link Apple Music, se lo crei
+
+/* La scaletta. { t: titolo, q: cosa cercare } — tape: true per gli intermezzi.
+   Se una ricerca porta al brano sbagliato, aggiusta "q". */
+const SETLIST = [
+  { t:"MuDANZA INTRo",        tape:true },
+  { t:"LA MuDANZA",           q:"LA MuDANZA Bad Bunny" },
+  { t:"Callaíta",             q:"Callaita Bad Bunny Tainy" },
+  { t:"PIToRRO DE COCO",      q:"PITORRO DE COCO Bad Bunny" },
+  { t:"WELTiTA",              q:"WELTiTA Bad Bunny Chuwi" },
+  { t:"TURiSTA",              q:"TURiSTA Bad Bunny" },
+  { t:"BAILE INoLVIDABLE",    q:"BAILE INOLVIDABLE Bad Bunny" },
+  { t:"NUEVAYoL",             q:"NUEVAYoL Bad Bunny" },
+  { t:"Concho Interlude",     tape:true },
+  { t:"VeLDÁ",                q:"VeLDA Bad Bunny Dei V Omar Courtz" },
+  { t:"Tití me preguntó",     q:"Titi me pregunto Bad Bunny" },
+  { t:"Neverita",             q:"Neverita Bad Bunny" },
+  { t:"Si veo a tu mamá",     q:"Si veo a tu mama Bad Bunny" },
+  { t:"VOY A LLeVARTE PA PR", q:"VOY A LLEVARTE PA PR Bad Bunny" },
+  { t:"Me porto bonito",      q:"Me porto bonito Bad Bunny Chencho Corleone" },
+  { t:"No me conoce",         q:"No me conoce Remix Jhayco Bad Bunny" },
+  { t:"Bichiyal",             q:"Bichiyal Bad Bunny Yaviah" },
+  { t:"Yo perreo sola",       q:"Yo perreo sola Bad Bunny" },
+  { t:"Efecto",               q:"Efecto Bad Bunny" },
+  { t:"Safaera",              q:"Safaera Bad Bunny Jowell Randy Nengo Flow" },
+  { t:"Diles",                q:"Diles Bad Bunny" },
+  { t:"MONACO",               q:"MONACO Bad Bunny" },
+  { t:"CAFé CON RON",         q:"CAFE CON RON Bad Bunny Los Pleneros de la Cresta" },
+  { t:"Ábreme paso",          q:"Abreme paso Bad Bunny" },
+  { t:"Ojitos lindos",        q:"Ojitos lindos Bad Bunny Bomba Estereo" },
+  { t:"La canción",           q:"La cancion J Balvin Bad Bunny" },
+  { t:"KLOuFRENS",            q:"KLOuFRENS Bad Bunny" },
+  { t:"BOKeTE",               q:"BOKeTE Bad Bunny" },
+  { t:"DÁKITI",               q:"DAKITI Bad Bunny Jhay Cortez" },
+  { t:"Yonaguni",             q:"Yonaguni Bad Bunny" },
+  { t:"El apagón",            q:"El apagon Bad Bunny" },
+  { t:"DtMF",                 q:"DtMF Bad Bunny" },
+  { t:"EoO",                  q:"EoO Bad Bunny" },
+];
+
+/* ================= fine della parte da modificare ================= */
+
+
+document.getElementById("venue").textContent = CONFIG.venue;
+document.getElementById("date").textContent  = CONFIG.city + " · " + CONFIG.date;
+document.getElementById("dedica").textContent = DEDICA;
+document.getElementById("sign").textContent   = SIGN;
+
+const link = q => "https://music.apple.com/it/search?term=" + encodeURIComponent(q);
+
+const TEAR = `
+<li class="tear rise" aria-hidden="false" style="grid-column:1/-1">
+  <svg viewBox="0 0 1200 18" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,11 L40,3 L80,15 L120,5 L160,13 L200,2 L240,16 L280,7 L320,12 L360,4
+             L400,14 L440,6 L480,17 L520,8 L560,10 L600,3 L640,15 L680,9 L720,13
+             L760,2 L800,16 L840,6 L880,11 L920,4 L960,14 L1000,7 L1040,17
+             L1080,5 L1120,12 L1160,3 L1200,10"
+          fill="none" stroke="#E4572E" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <p>Qui è arrivata la grandine.<br>
+     <span>Il concerto è stato interrotto, spaventati e zuppi vi  siete messi al riparo come dei migranti .</span></p>
+</li>`;
+
+const list = document.getElementById("list");
+let n = 0, html = "";
+
+SETLIST.forEach(row => {
+  if (row.tape) {
+    html += `<li><span class="tape">${row.t} — da nastro</span></li>`;
+    return;
+  }
+  n++;
+  if (n === CONFIG.played + 1) html += TEAR;
+  const state = n <= CONFIG.played ? "played" : "missed";
+  html += `<li class="${state}">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="num">${String(n).padStart(2,"0")}</span>
+    <a class="song" href="${link(row.q)}" target="_blank" rel="noopener">${row.t}</a>
+  </li>`;
+});
+
+list.innerHTML = html;
+
+requestAnimationFrame(() => document.body.classList.add("go"));
+
+/* le canzoni mai suonate riprendono colore mentre le scorri */
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reduce && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver((entries, obs) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("dry"); obs.unobserve(e.target); }
+    });
+  }, { rootMargin: "0px 0px -12% 0px" });
+  document.querySelectorAll(".missed").forEach(el => io.observe(el));
+} else {
+  document.querySelectorAll(".missed").forEach(el => el.classList.add("dry"));
+}
+</script>
 </body>
 </html>
