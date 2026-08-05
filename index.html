@@ -7,11 +7,16 @@
 <meta name="theme-color" content="#0B1220">
 
 <!-- ============================================================
-     COSE DA MODIFICARE:
-     1. CONFIG  → data, luogo, quante canzoni sono state suonate
-     2. DEDICA  → il testo in fondo alla pagina
-     3. PLAYLIST_URL → link della playlist Apple Music
-     4. SETLIST → la scaletta
+     DA RIEMPIRE:
+     ⚠️  In DEDICA c'è [nome] da sostituire.
+     1. CONFIG    → data, luogo, quante canzoni sono state suonate
+     2. INTRO     → una riga tua sotto il titolo (opzionale)
+     3. SETLIST   → aggiungi "n:" a una canzone per metterci una nota
+     4. PHOTOS    → le foto di quella sera (opzionale)
+     5. DEDICA    → il testo in fondo
+
+     Scaletta: quella reale del 17 luglio (stesso ippodromo, show completo),
+     fonte setlist.fm. I primi 7 sono i brani suonati il 18 prima della grandine.
      ============================================================ -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,17 +25,15 @@
 
 <style>
   :root{
-    --ink:      #0B1220;   /* fondo: notte di temporale */
-    --panel:    #121D31;
-    --sun:      #F2B33D;   /* le canzoni suonate */
-    --coral:    #E4572E;   /* la grandine */
-    --wash:     #63758F;   /* quelle mai arrivate, prima di scorrere */
+    --ink:      #0B1220;
+    --sun:      #F2B33D;
+    --coral:    #E4572E;
+    --wash:     #63758F;
     --paper:    #EDE6D8;
     --rule:     rgba(237,230,216,.14);
   }
 
   *,*::before,*::after{ box-sizing:border-box; }
-
   html{ -webkit-text-size-adjust:100%; }
 
   body{
@@ -49,32 +52,32 @@
   /* ---------- testata ---------- */
 
   .eyebrow{
-    font-size:11px;
-    letter-spacing:.22em;
-    text-transform:uppercase;
-    color:var(--wash);
-    margin:0 0 18px;
+    font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--wash); margin:0 0 18px;
   }
 
   h1{
     font-family:"Bricolage Grotesque",system-ui,sans-serif;
     font-weight:800;
     font-size:clamp(38px,12vw,62px);
-    line-height:.92;
-    letter-spacing:-.025em;
-    margin:0 0 20px;
-    color:var(--paper);
+    line-height:.92; letter-spacing:-.025em;
+    margin:0 0 20px; color:var(--paper);
   }
   h1 em{ font-style:normal; color:var(--sun); display:block; }
 
   .meta{
-    margin:0;
-    padding-top:16px;
+    margin:0; padding-top:16px;
     border-top:1px solid var(--rule);
-    font-size:13px;
-    color:var(--wash);
+    font-size:13px; color:var(--wash);
   }
   .meta strong{ color:var(--paper); font-weight:500; display:block; }
+
+  .intro{
+    margin:22px 0 0;
+    font-family:"Bricolage Grotesque",system-ui,sans-serif;
+    font-size:17px; line-height:1.5;
+    color:var(--paper); text-wrap:balance;
+  }
 
   /* ---------- scaletta ---------- */
 
@@ -88,43 +91,42 @@
     padding:1px 0;
   }
 
-  .num{
-    font-size:12px;
-    color:var(--wash);
-    font-variant-numeric:tabular-nums;
-  }
+  .num{ font-size:12px; color:var(--wash); font-variant-numeric:tabular-nums; }
 
-  /* pallino pieno = suonata dal vivo · anello vuoto = mai suonata */
+  /* pallino pieno = suonata · mezzo pallino = interrotta · anello vuoto = mai suonata */
   .dot{
-    width:7px; height:7px;
-    border-radius:50%;
-    align-self:center;
-    justify-self:center;
+    width:7px; height:7px; border-radius:50%;
+    align-self:center; justify-self:center;
     border:1.5px solid var(--wash);
   }
   .played .dot{ background:var(--sun); border-color:var(--sun); }
   .played .num{ color:var(--sun); }
+  .cut .dot{
+    background:linear-gradient(90deg,var(--sun) 50%,transparent 50%);
+    border-color:var(--sun);
+  }
+
+  .cella{ padding:7px 0; }
 
   a.song{
-    color:inherit;
-    text-decoration:none;
-    display:block;
-    padding:7px 0;
+    color:inherit; text-decoration:none;
+    display:inline-block;
     border-bottom:1px solid transparent;
     transition:color .2s, border-color .2s;
   }
   .played a.song{ color:var(--sun); }
-  a.song:hover,
-  a.song:focus-visible{ border-bottom-color:currentColor; }
+  a.song:hover, a.song:focus-visible{ border-bottom-color:currentColor; }
   a.song:focus-visible{ outline:2px solid var(--sun); outline-offset:4px; border-radius:2px; }
 
-  .tape{
-    grid-column:2 / -1;
-    font-size:12px;
-    color:var(--wash);
-    padding:7px 0;
-    font-style:italic;
+  /* la nota sotto il titolo */
+  .nota{
+    display:block; margin-top:3px;
+    font-size:12.5px; line-height:1.45;
+    color:var(--wash); font-style:italic;
+    text-wrap:pretty;
   }
+  .played .nota{ color:#B99A5E; }
+  .cut .nota{ color:var(--coral); font-style:normal; }
 
   /* le canzoni mai suonate: partono slavate, si "asciugano" mentre scorri */
   .missed a.song{ color:var(--wash); transition:color .9s ease; }
@@ -136,41 +138,47 @@
   .tear{ margin:26px 0 30px; }
   .tear svg{ display:block; width:100%; height:18px; grid-column:1/-1; }
   .tear p{
-    grid-column:1/-1;
-    margin:14px 0 0;
-    font-size:13px;
-    line-height:1.65;
-    color:var(--coral);
+    grid-column:1/-1; margin:14px 0 0;
+    font-size:13px; line-height:1.65; color:var(--coral);
   }
   .tear p span{ color:var(--wash); }
 
+  /* ---------- foto ---------- */
+
+  .foto{
+    margin:44px 0 0;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:12px;
+  }
+  .foto figure{ margin:0; }
+  .foto img{
+    width:100%; aspect-ratio:3/4; object-fit:cover;
+    border-radius:2px; display:block; background:#16233A;
+  }
+  .foto figcaption{
+    margin-top:7px; font-size:11.5px; line-height:1.4;
+    color:var(--wash); font-style:italic;
+  }
+
   /* ---------- chiusura ---------- */
 
-  footer{
-    margin-top:52px;
-    padding-top:24px;
-    border-top:1px solid var(--rule);
-  }
+  footer{ margin-top:52px; padding-top:24px; border-top:1px solid var(--rule); }
   .dedica{
     font-family:"Bricolage Grotesque",system-ui,sans-serif;
-    font-size:19px;
-    line-height:1.45;
-    color:var(--paper);
-    margin:0 0 26px;
-    text-wrap:balance;
+    font-size:19px; line-height:1.5; color:var(--paper);
+    margin:0 0 30px; text-wrap:pretty; white-space:pre-line;
   }
   .cta{
-    display:inline-block;
-    font-size:13px;
-    letter-spacing:.04em;
-    color:var(--ink);
-    background:var(--sun);
-    text-decoration:none;
-    padding:12px 20px;
-    border-radius:2px;
+    display:inline-block; font-size:13px; letter-spacing:.04em;
+    color:var(--ink); background:var(--sun);
+    text-decoration:none; padding:12px 20px; border-radius:2px;
   }
   .cta:focus-visible{ outline:2px solid var(--paper); outline-offset:3px; }
-  .sign{ margin:26px 0 0; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--wash); }
+  .sign{
+    margin:26px 0 0; font-size:11px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--wash);
+  }
 
   /* ---------- entrata ---------- */
 
@@ -191,7 +199,7 @@
 <body>
 <main>
 
-  <p class="eyebrow rise" style="--i:0">Setlist · mai finita</p>
+  <p class="eyebrow rise" style="--i:0" id="eyebrow"></p>
 
   <h1 class="rise" style="--i:1">DeBÍ TiRAR<br><em>MáS FOToS</em></h1>
 
@@ -200,9 +208,13 @@
     <span id="date"></span>
   </p>
 
+  <p class="intro rise" style="--i:3" id="intro" hidden></p>
+
   <ol id="list"></ol>
 
-  <footer class="rise" style="--i:3">
+  <div class="foto" id="foto" hidden></div>
+
+  <footer class="rise" style="--i:4">
     <p class="dedica" id="dedica"></p>
     <a class="cta" id="cta" href="#" hidden>Apri la playlist</a>
     <p class="sign" id="sign"></p>
@@ -211,34 +223,36 @@
 </main>
 
 <script>
-/* ===================== MODIFICA QUI ===================== */
+/* ===================== 1. LA SERATA ===================== */
 
 const CONFIG = {
-  venue:  "Ippodromo Snai La Maura",
-  city:   "Milano",
-  date:   "18 luglio 2026",       // ⚠️ verifica la data esatta su setlist.fm
-  played: 6,                       // quante canzoni sono state suonate prima della grandine
+  eyebrow: "Setlist · mai finita",
+  venue:   "Ippodromo Snai La Maura",
+  city:    "Milano",
+  date:    "18 luglio 2026",
+  played:  7,      // sette brani suonati: il settimo interrotto a metà
 };
 
-const DEDICA = "Sei canzoni e poi il cielo ha deciso diversamente. Le altre ventisei te le ridò io, così potrai ascoltarle quando vuoi (magari senza grandine e pioggia questa volta).";
+/* ===================== 2. LA TUA RIGA ===================== */
+/* Una frase sotto la data. Lascia "" per non mostrarla. */
 
-const SIGN = "Buon compleanno · 5 agosto";
+const INTRO = "";
+/* esempio: "Sette canzoni su ventinove. Queste sono le altre." */
 
-const PLAYLIST_URL = "https://music.apple.com/it/playlist/deb%C3%AD-tirar-m%C3%A1s-fotos/pl.u-NpXm9o4C4eGWol7";
+/* ===================== 3. LA SCALETTA ===================== */
+/* Aggiungi  n:"..."  a una canzone per metterci una nota tua.
+   cut:true  = la canzone durante la quale lo show si è fermato. */
 
-/* La scaletta. Ogni "u" è il link diretto al brano, formato:
-   https://music.apple.com/it/song/<nome>/<numero>
-   Il numero è quello che conta; il nome serve solo a rendere l'indirizzo leggibile. */
 const SETLIST = [
-  { t:"MuDANZA INTRo",        tape:true },
   { t:"LA MuDANZA",           u:"https://music.apple.com/it/song/la-mudanza/1787024161" },
-  { t:"Callaíta",             u:"https://music.apple.com/it/song/callaita/1465503235" },
+  { t:"Callaíta",             u:"https://music.apple.com/it/song/callaita/1465503235",
+                              n:"dal vivo in versione salsa" },
   { t:"PIToRRO DE COCO",      u:"https://music.apple.com/it/song/pitorro-de-coco/1787023693" },
   { t:"WELTiTA",              u:"https://music.apple.com/it/song/weltita/1787022993" },
   { t:"TURiSTA",              u:"https://music.apple.com/it/song/turista/1787023670" },
   { t:"BAILE INoLVIDABLE",    u:"https://music.apple.com/it/song/baile-inolvidable/1787022842" },
-  { t:"NUEVAYoL",             u:"https://music.apple.com/it/song/nuevayol/1787022572" },
-  { t:"Concho Interlude",     tape:true },
+  { t:"NUEVAYoL",             u:"https://music.apple.com/it/song/nuevayol/1787022572",
+                              cut:true, n:"non è mai finita" },
   { t:"VeLDÁ",                u:"https://music.apple.com/it/song/velda/1787022999" },
   { t:"Tití me preguntó",     u:"https://music.apple.com/it/song/titi-me-pregunto/1622045635" },
   { t:"Neverita",             u:"https://music.apple.com/it/song/neverita/1622045948" },
@@ -252,31 +266,54 @@ const SETLIST = [
   { t:"Safaera",              u:"https://music.apple.com/it/song/safaera/1500776935" },
   { t:"Diles",                u:"https://music.apple.com/it/song/diles/1470490146" },
   { t:"MONACO",               u:"https://music.apple.com/it/song/monaco/1710982872" },
+  { t:"Soliá",                u:"https://music.apple.com/it/song/solia/1500776338" },
   { t:"CAFé CON RON",         u:"https://music.apple.com/it/song/cafe-con-ron/1787023682" },
   { t:"Ábreme paso",          u:"https://music.apple.com/it/song/abreme-paso/1698396087" },
   { t:"Ojitos lindos",        u:"https://music.apple.com/it/song/ojitos-lindos/1622045962" },
   { t:"La canción",           u:"https://music.apple.com/it/song/la-cancion/1470146813" },
-  { t:"KLOuFRENS",            u:"https://music.apple.com/it/song/kloufrens/1787023297" },
-  { t:"BOKeTE",               u:"https://music.apple.com/it/song/bokete/1787023288" },
   { t:"DÁKITI",               u:"https://music.apple.com/it/song/dakiti/1542103620" },
-  { t:"Yonaguni",             u:"https://music.apple.com/it/song/yonaguni/1570323056" },
   { t:"El apagón",            u:"https://music.apple.com/it/song/el-apagon/1622046221" },
   { t:"DtMF",                 u:"https://music.apple.com/it/song/dtmf/1787023936" },
   { t:"EoO",                  u:"https://music.apple.com/it/song/eoo/1787023929" },
 ];
-/* ================= fine della parte da modificare ================= */
+
+/* ===================== 4. LE FOTO ===================== */
+/* Metti i file in una cartella "foto" dentro lo stesso repo di GitHub.
+   Due o tre bastano. Lascia [] per non mostrarle. */
+
+const PHOTOS = [
+  // { src:"foto/1.jpg", cap:"prima che iniziasse" },
+  // { src:"foto/2.jpg", cap:"venti minuti dopo" },
+];
+
+/* ===================== 5. LA CHIUSURA ===================== */
+/* ⚠️ Sostituisci [nome]. I "\n\n" sono le righe vuote tra un paragrafo e l'altro. */
+
+const DEDICA =
+  "Sette canzoni, e l'ultima nemmeno finita.\n\n" +
+  "Non doveva andare così: quella serata l'aspettavi, e te la meritavi, da un anno ed è durata quaranta minuti scarsi, " +
+  "poi il cielo ha deciso diversamente.\n\n" +
+  "Le altre ventidue te le ridò io. Non sarà La Maura, ma qui dentro almeno non grandina.\n\n" +
+  "Buon compleannoooooo, ANNAAAAAAAA❤️❤️❤️❤️.";
+
+const SIGN = "5 agosto 2026";
+
+const PLAYLIST_URL = "https://music.apple.com/it/playlist/deb%C3%AD-tirar-m%C3%A1s-fotos/pl.u-NpXm9o4C4eGWol7";
+
+/* ================= fine della parte da riempire ================= */
 
 
-document.getElementById("venue").textContent = CONFIG.venue;
-document.getElementById("date").textContent  = CONFIG.city + " · " + CONFIG.date;
-document.getElementById("dedica").textContent = DEDICA;
-document.getElementById("sign").textContent   = SIGN;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
-if (PLAYLIST_URL) {
-  const cta = document.getElementById("cta");
-  cta.href = PLAYLIST_URL;
-  cta.hidden = false;
-}
+$("eyebrow").textContent = CONFIG.eyebrow;
+$("venue").textContent   = CONFIG.venue;
+$("date").textContent    = CONFIG.city + " · " + CONFIG.date;
+$("dedica").textContent  = DEDICA;
+$("sign").textContent    = SIGN;
+
+if (INTRO.trim()) { $("intro").textContent = INTRO; $("intro").hidden = false; }
+if (PLAYLIST_URL) { $("cta").href = PLAYLIST_URL; $("cta").hidden = false; }
 
 const link = row => row.u || "https://music.apple.com/it/search?term=" + encodeURIComponent(row.q);
 
@@ -290,28 +327,42 @@ const TEAR = `
           fill="none" stroke="#E4572E" stroke-width="2" vector-effect="non-scaling-stroke"/>
   </svg>
   <p>Qui è arrivata la grandine.<br>
-     <span>Il concerto è stato interrotto, spaventati e zuppi vi siete messi al riparo come dei migranti.</span></p>
+     <span>Il concerto è stato interrotto, spaventati e zuppi vi siete messi al riparo come dei migranti, da adesso in poi non sarà così.</span></p>
 </li>`;
 
-const list = document.getElementById("list");
 let n = 0, html = "";
 
 SETLIST.forEach(row => {
   if (row.tape) {
-    html += `<li><span class="tape">${row.t} — da nastro</span></li>`;
+    html += `<li><span class="tape">${esc(row.t)} — da nastro</span></li>`;
     return;
   }
   n++;
   if (n === CONFIG.played + 1) html += TEAR;
   const state = n <= CONFIG.played ? "played" : "missed";
-  html += `<li class="${state}">
+  const cut   = row.cut ? " cut" : "";
+  const nota  = row.n ? `<span class="nota">${esc(row.n)}</span>` : "";
+  html += `<li class="${state}${cut}">
     <span class="dot" aria-hidden="true"></span>
     <span class="num">${String(n).padStart(2,"0")}</span>
-    <a class="song" href="${link(row)}">${row.t}</a>
+    <span class="cella">
+      <a class="song" href="${link(row)}">${esc(row.t)}</a>
+      ${nota}
+    </span>
   </li>`;
 });
 
-list.innerHTML = html;
+$("list").innerHTML = html;
+
+if (PHOTOS.length) {
+  $("foto").innerHTML = PHOTOS.map(p =>
+    `<figure>
+       <img src="${esc(p.src)}" alt="${esc(p.cap || "")}" loading="lazy">
+       ${p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : ""}
+     </figure>`
+  ).join("");
+  $("foto").hidden = false;
+}
 
 requestAnimationFrame(() => document.body.classList.add("go"));
 
