@@ -226,8 +226,10 @@ const SIGN = "Buon compleanno · 5 agosto";
 
 const PLAYLIST_URL = "https://music.apple.com/it/playlist/deb%C3%AD-tirar-m%C3%A1s-fotos/pl.u-NpXm9o4C4eGWol7";
 
-/* La scaletta. { t: titolo, q: cosa cercare } — tape: true per gli intermezzi.
-   Se una ricerca porta al brano sbagliato, aggiusta "q". */
+/* La scaletta. { t: titolo, u: link diretto al brano } — tape: true per gli intermezzi.
+   Se una riga ha "q" al posto di "u", il codice ripiega sulla ricerca.
+   ⚠️ Questi link sono ancora quelli sbagliati del primo generatore:
+   rigenerali con genera-link.html e sostituisci l'intero blocco. */
 const SETLIST = [
   { t:"MuDANZA INTRo", tape:true },
   { t:"LA MuDANZA", u:"https://music.apple.com/it/album/hablamos-ma%C3%B1ana/1500776322?i=1500777233" },
@@ -277,7 +279,8 @@ if (PLAYLIST_URL) {
   cta.hidden = false;
 }
 
-const link = q => "https://music.apple.com/it/search?term=" + encodeURIComponent(q);
+/* Prende il link diretto al brano ("u"). Solo se manca, ripiega sulla ricerca ("q"). */
+const link = row => row.u || "https://music.apple.com/it/search?term=" + encodeURIComponent(row.q);
 
 const TEAR = `
 <li class="tear rise" aria-hidden="false" style="grid-column:1/-1">
@@ -289,7 +292,7 @@ const TEAR = `
           fill="none" stroke="#E4572E" stroke-width="2" vector-effect="non-scaling-stroke"/>
   </svg>
   <p>Qui è arrivata la grandine.<br>
-     <span>Il concerto è stato interrotto, spaventati e zuppi vi  siete messi al riparo come dei migranti .</span></p>
+     <span>Il concerto è stato interrotto, spaventati e zuppi vi siete messi al riparo come dei migranti.</span></p>
 </li>`;
 
 const list = document.getElementById("list");
@@ -306,7 +309,7 @@ SETLIST.forEach(row => {
   html += `<li class="${state}">
     <span class="dot" aria-hidden="true"></span>
     <span class="num">${String(n).padStart(2,"0")}</span>
-    <a class="song" href="${link(row.q)}" target="_blank" rel="noopener">${row.t}</a>
+    <a class="song" href="${link(row)}">${row.t}</a>
   </li>`;
 });
 
