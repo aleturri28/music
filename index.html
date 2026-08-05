@@ -7,11 +7,11 @@
 <meta name="theme-color" content="#0B1220">
 
 <!-- ============================================================
-     COSE DA MODIFICARE (cerca "MODIFICA" nel file):
+     COSE DA MODIFICARE:
      1. CONFIG  → data, luogo, quante canzoni sono state suonate
      2. DEDICA  → il testo in fondo alla pagina
-     3. PLAYLIST_URL → link Apple Music, se lo crei (altrimenti lascia "")
-     4. SETLIST → la scaletta, se vuoi correggerla
+     3. PLAYLIST_URL → link della playlist Apple Music
+     4. SETLIST → la scaletta
      ============================================================ -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,7 +78,7 @@
 
   /* ---------- scaletta ---------- */
 
-  ol{ list-style:none; margin:36px 0 0; padding:0; counter-reset:trk; }
+  ol{ list-style:none; margin:36px 0 0; padding:0; }
 
   li{
     display:grid;
@@ -226,44 +226,43 @@ const SIGN = "Buon compleanno · 5 agosto";
 
 const PLAYLIST_URL = "https://music.apple.com/it/playlist/deb%C3%AD-tirar-m%C3%A1s-fotos/pl.u-NpXm9o4C4eGWol7";
 
-/* La scaletta. { t: titolo, u: link diretto al brano } — tape: true per gli intermezzi.
-   Se una riga ha "q" al posto di "u", il codice ripiega sulla ricerca.
-   ⚠️ Questi link sono ancora quelli sbagliati del primo generatore:
-   rigenerali con genera-link.html e sostituisci l'intero blocco. */
+/* La scaletta. Ogni "u" è il link diretto al brano, formato:
+   https://music.apple.com/it/song/<nome>/<numero>
+   Il numero è quello che conta; il nome serve solo a rendere l'indirizzo leggibile. */
 const SETLIST = [
-  { t:"MuDANZA INTRo", tape:true },
-  { t:"LA MuDANZA", u:"https://music.apple.com/it/album/hablamos-ma%C3%B1ana/1500776322?i=1500777233" },
-  { t:"Callaíta", u:"https://music.apple.com/it/album/qu%C3%A9-pretendes/1470146332?i=1470146805" },
-  { t:"PIToRRO DE COCO", u:"https://music.apple.com/it/album/pitorro-de-coco/1787022393?i=1787023693" },
-  { t:"WELTiTA", u:"https://music.apple.com/it/album/weltita/1787022393?i=1787022993" },
-  { t:"TURiSTA", u:"https://music.apple.com/it/album/turista/1787022393?i=1787023670" },
-  { t:"BAILE INoLVIDABLE", u:"https://music.apple.com/it/album/baile-inolvidable-disco-tropical/1792515396?i=1792515400" },
-  { t:"NUEVAYoL", u:"https://music.apple.com/it/album/nuevayol/1787022393?i=1787022572" },
-  { t:"Concho Interlude", tape:true },
-  { t:"VeLDÁ", u:"https://music.apple.com/it/album/nuevayol/1787022393?i=1787022572" },
-  { t:"Tití me preguntó", u:"https://music.apple.com/it/album/tit%C3%AD-me-pregunt%C3%B3-mixed/1627593776?i=1627593969" },
-  { t:"Neverita", u:"https://music.apple.com/it/album/neverita/1622045624?i=1622045948" },
-  { t:"Si veo a tu mamá", u:"https://music.apple.com/it/album/si-veo-a-tu-mam%C3%A1/1500776322?i=1500776323" },
-  { t:"VOY A LLeVARTE PA PR", u:"https://music.apple.com/it/album/nuevayol/1787022393?i=1787022572" },
-  { t:"Me porto bonito", u:"https://music.apple.com/it/album/neverita/1622045624?i=1622045948" },
-  { t:"No me conoce", u:"https://music.apple.com/it/album/no-me-conoce-remix/1652079790?i=1652080289" },
-  { t:"Bichiyal", q:"Bichiyal Bad Bunny Yaviah" },
-  { t:"Yo perreo sola", u:"https://music.apple.com/it/album/yo-perreo-sola-mixed/1545497924?i=1545497944" },
-  { t:"Efecto", u:"https://music.apple.com/it/album/un-dia-one-day/1523100098?i=1523100120" },
-  { t:"Safaera", u:"https://music.apple.com/it/album/no-me-conoce-remix/1652079790?i=1652080289" },
-  { t:"Diles", u:"https://music.apple.com/it/album/no-te-hagas/1214658592?i=1214658772" },
-  { t:"MONACO", u:"https://music.apple.com/it/album/monaco-bad-bunny-piano-version/1734271821?i=1734271822" },
-  { t:"CAFé CON RON", u:"https://music.apple.com/it/album/caf%C3%A9-con-ron/1787022393?i=1787023682" },
-  { t:"Ábreme paso", u:"https://music.apple.com/it/album/abreme-paso/1698396086?i=1698396087" },
-  { t:"Ojitos lindos", u:"https://music.apple.com/it/album/ojitos-lindos/1622045624?i=1622045962" },
-  { t:"La canción", u:"https://music.apple.com/it/album/la-canci%C3%B3n/1470146332?i=1470146813" },
-  { t:"KLOuFRENS", u:"https://music.apple.com/it/album/mix-bad-bunny-cumbia-baile-inolvidable/1878026748?i=1878026751" },
-  { t:"BOKeTE", u:"https://music.apple.com/it/album/weltita/1787022393?i=1787022993" },
-  { t:"DÁKITI", u:"https://music.apple.com/it/album/un-dia-one-day/1523100098?i=1523100120" },
-  { t:"Yonaguni", u:"https://music.apple.com/it/album/nuevayol/1787022393?i=1787022572" },
-  { t:"El apagón", u:"https://music.apple.com/it/album/el-apag%C3%B3n-mixed/1647459909?i=1647460078" },
-  { t:"DtMF", u:"https://music.apple.com/it/album/dtmf-bad-bunny/1889090489?i=1889090490" },
-  { t:"EoO", u:"https://music.apple.com/it/album/caf%C3%A9-con-ron/1787022393?i=1787023682" },
+  { t:"MuDANZA INTRo",        tape:true },
+  { t:"LA MuDANZA",           u:"https://music.apple.com/it/song/la-mudanza/1787024161" },
+  { t:"Callaíta",             u:"https://music.apple.com/it/song/callaita/1465503235" },
+  { t:"PIToRRO DE COCO",      u:"https://music.apple.com/it/song/pitorro-de-coco/1787023693" },
+  { t:"WELTiTA",              u:"https://music.apple.com/it/song/weltita/1787022993" },
+  { t:"TURiSTA",              u:"https://music.apple.com/it/song/turista/1787023670" },
+  { t:"BAILE INoLVIDABLE",    u:"https://music.apple.com/it/song/baile-inolvidable/1787022842" },
+  { t:"NUEVAYoL",             u:"https://music.apple.com/it/song/nuevayol/1787022572" },
+  { t:"Concho Interlude",     tape:true },
+  { t:"VeLDÁ",                u:"https://music.apple.com/it/song/velda/1787022999" },
+  { t:"Tití me preguntó",     u:"https://music.apple.com/it/song/titi-me-pregunto/1622045635" },
+  { t:"Neverita",             u:"https://music.apple.com/it/song/neverita/1622045948" },
+  { t:"Si veo a tu mamá",     u:"https://music.apple.com/it/song/si-veo-a-tu-mama/1500776323" },
+  { t:"VOY A LLeVARTE PA PR", u:"https://music.apple.com/it/song/voy-a-llevarte-pa-pr/1787022587" },
+  { t:"Me porto bonito",      u:"https://music.apple.com/it/song/me-porto-bonito/1622045634" },
+  { t:"No me conoce",         u:"https://music.apple.com/it/song/no-me-conoce-remix/1652080289" },
+  { t:"Bichiyal",             u:"https://music.apple.com/it/song/bichiyal/1500776332" },
+  { t:"Yo perreo sola",       u:"https://music.apple.com/it/song/yo-perreo-sola/1500776331" },
+  { t:"Efecto",               u:"https://music.apple.com/it/song/efecto/1622045954" },
+  { t:"Safaera",              u:"https://music.apple.com/it/song/safaera/1500776935" },
+  { t:"Diles",                u:"https://music.apple.com/it/song/diles/1470490146" },
+  { t:"MONACO",               u:"https://music.apple.com/it/song/monaco/1710982872" },
+  { t:"CAFé CON RON",         u:"https://music.apple.com/it/song/cafe-con-ron/1787023682" },
+  { t:"Ábreme paso",          u:"https://music.apple.com/it/song/abreme-paso/1698396087" },
+  { t:"Ojitos lindos",        u:"https://music.apple.com/it/song/ojitos-lindos/1622045962" },
+  { t:"La canción",           u:"https://music.apple.com/it/song/la-cancion/1470146813" },
+  { t:"KLOuFRENS",            u:"https://music.apple.com/it/song/kloufrens/1787023297" },
+  { t:"BOKeTE",               u:"https://music.apple.com/it/song/bokete/1787023288" },
+  { t:"DÁKITI",               u:"https://music.apple.com/it/song/dakiti/1542103620" },
+  { t:"Yonaguni",             u:"https://music.apple.com/it/song/yonaguni/1570323056" },
+  { t:"El apagón",            u:"https://music.apple.com/it/song/el-apagon/1622046221" },
+  { t:"DtMF",                 u:"https://music.apple.com/it/song/dtmf/1787023936" },
+  { t:"EoO",                  u:"https://music.apple.com/it/song/eoo/1787023929" },
 ];
 /* ================= fine della parte da modificare ================= */
 
@@ -279,11 +278,10 @@ if (PLAYLIST_URL) {
   cta.hidden = false;
 }
 
-/* Prende il link diretto al brano ("u"). Solo se manca, ripiega sulla ricerca ("q"). */
 const link = row => row.u || "https://music.apple.com/it/search?term=" + encodeURIComponent(row.q);
 
 const TEAR = `
-<li class="tear rise" aria-hidden="false" style="grid-column:1/-1">
+<li class="tear rise" style="grid-column:1/-1">
   <svg viewBox="0 0 1200 18" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0,11 L40,3 L80,15 L120,5 L160,13 L200,2 L240,16 L280,7 L320,12 L360,4
              L400,14 L440,6 L480,17 L520,8 L560,10 L600,3 L640,15 L680,9 L720,13
