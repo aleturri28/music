@@ -159,6 +159,17 @@
     margin:0 0 26px;
     text-wrap:balance;
   }
+  .cta{
+    display:inline-block;
+    font-size:13px;
+    letter-spacing:.04em;
+    color:var(--ink);
+    background:var(--sun);
+    text-decoration:none;
+    padding:12px 20px;
+    border-radius:2px;
+  }
+  .cta:focus-visible{ outline:2px solid var(--paper); outline-offset:3px; }
   .sign{ margin:26px 0 0; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--wash); }
 
   /* ---------- entrata ---------- */
@@ -193,6 +204,7 @@
 
   <footer class="rise" style="--i:3">
     <p class="dedica" id="dedica"></p>
+    <a class="cta" id="cta" href="#" hidden>Apri la playlist</a>
     <p class="sign" id="sign"></p>
   </footer>
 
@@ -212,7 +224,7 @@ const DEDICA = "Sei canzoni e poi il cielo ha deciso diversamente. Le altre vent
 
 const SIGN = "Buon compleanno · 5 agosto";
 
-const PLAYLIST_URL = "";  // incolla qui il link Apple Music, se lo crei
+const PLAYLIST_URL = "https://music.apple.com/it/playlist/deb%C3%AD-tirar-m%C3%A1s-fotos/pl.u-NpXm9o4C4eGWol7";
 
 /* La scaletta. { t: titolo, q: cosa cercare } — tape: true per gli intermezzi.
    Se una ricerca porta al brano sbagliato, aggiusta "q". */
@@ -258,6 +270,12 @@ document.getElementById("venue").textContent = CONFIG.venue;
 document.getElementById("date").textContent  = CONFIG.city + " · " + CONFIG.date;
 document.getElementById("dedica").textContent = DEDICA;
 document.getElementById("sign").textContent   = SIGN;
+
+if (PLAYLIST_URL) {
+  const cta = document.getElementById("cta");
+  cta.href = PLAYLIST_URL;
+  cta.hidden = false;
+}
 
 const link = q => "https://music.apple.com/it/search?term=" + encodeURIComponent(q);
 
